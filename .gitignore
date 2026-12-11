@@ -1,0 +1,20 @@
+# Llaves y secretos: nunca se suben
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencias y compilados
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.vercel/
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+*.log
+.claude/

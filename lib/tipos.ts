@@ -1,0 +1,212 @@
+// Tipos del dominio. Sin dependencias: lógica pura.
+
+/** Fecha en formato AAAA-MM-DD. Se manejan como texto para evitar husos horarios. */
+export type FechaIso = string;
+
+export type Fuerza = 'fuerte' | 'media' | 'debil' | 'no_sirve' | 'no_aplica';
+
+export type TipoPrueba =
+  | 'cfdi'
+  | 'factura_pdf'
+  | 'listado_facturas'
+  | 'contrato_licencia'
+  | 'contrato_distribucion'
+  | 'acta_constitutiva'
+  | 'constancia_fiscal'
+  | 'recibo_servicios'
+  | 'publicidad'
+  | 'catalogo'
+  | 'fotografia'
+  | 'publicacion_web'
+  | 'inspeccion_ocular'
+  | 'fe_hechos'
+  | 'documento_tercero'
+  | 'otro';
+
+export const TIPOS_FACTURA: TipoPrueba[] = ['cfdi', 'factura_pdf'];
+export const TIPOS_VINCULO: TipoPrueba[] = [
+  'contrato_licencia',
+  'contrato_distribucion',
+  'acta_constitutiva',
+];
+
+export type EstadoMarca = 'como_registrada' | 'modificada' | 'no_aparece' | 'sin_determinar';
+
+export interface Producto {
+  id: string;
+  nombre: string;
+  /** Palabras con las que el producto suele aparecer en facturas. Ayudan a la relación por texto. */
+  palabrasClave?: string[];
+}
+
+export type TipoVinculado = 'licenciatario' | 'distribuidor' | 'socio' | 'otro';
+
+export interface Vinculado {
+  id: string;
+  nombre: string;
+  rfc?: string;
+  tipo: TipoVinculado;
+}
+
+/** Criterio profesional del abogado, no regla legal. Todo es configurable por asunto. */
+export interface ReglasFuerza {
+  cfdiTitular: Fuerza;
+  facturaSinTimbre: Fuerza;
+  facturaTercero: Fuerza;
+  facturaTerceroConVinculo: Fuerza;
+  facturaTerceroSinVinculo: Fuerza;
+  marcaModificada: Fuerza;
+  indicioConFecha: Fuerza;
+  indicioSinFecha: Fuerza;
+}
+
+export interface Configuracion {
+  /** Entrada en vigor del Reglamento de la LFPPI. Valor provisional, por confirmar. */
+  fechaVigorReglamento: FechaIso;
+  fechaVigorReglamentoConfirmada: boolean;
+  /** Meses consecutivos sin factura a partir de los cuales el producto queda en ámbar. */
+  mesesAlertaAmbar: number;
+  /** Menos operaciones que este número en la ventana genera el aviso de uso esporádico. */
+  minimoOperaciones: number;
+  fuerza: ReglasFuerza;
+}
+
+export const CONFIGURACION_INICIAL: Configuracion = {
+  fechaVigorReglamento: '2026-07-22',
+  fechaVigorReglamentoConfirmada: false,
+  mesesAlertaAmbar: 3,
+  minimoOperaciones: 4,
+  fuerza: {
+    cfdiTitular: 'fuerte',
+    facturaSinTimbre: 'debil',
+    facturaTercero: 'media',
+    facturaTerceroConVinculo: 'fuerte',
+    facturaTerceroSinVinculo: 'debil',
+    marcaModificada: 'debil',
+    indicioConFecha: 'media',
+    indicioSinFecha: 'debil',
+  },
+};
+
+export interface Asunto {
+  denominacion: string;
+  tipoMarca: 'nominativa' | 'mixta' | 'innominada' | 'tridimensional' | 'otra';
+  clase: string;
+  productos: Producto[];
+  titular: { nombre: string; rfc?: string };
+  vinculados: Vinculado[];
+  /** Fecha de presentación de la solicitud de declaración administrativa de caducidad. */
+  fechaSolicitud: FechaIso;
+  config: Configuracion;
+}
+
+export interface Usuario {
+  tipo: 'titular' | 'vinculado' | 'tercero';
+  vinculadoId?: string;
+  nombre?: string;
+  rfc?: string;
+}
+
+/** Datos propios de las pruebas que acreditan el vínculo entre un tercero y el titular. */
+export interface DatosVinculo {
+  vinculadoId?: string;
+  rfc?: string;
+  vigenciaInicio: FechaIso | null;
+  /** null significa vigencia indefinida. */
+  vigenciaFin: FechaIso | null;
+  productoIds: string[] | 'todos';
+}
+
+export interface DatosInspeccion {
+  url: string;
+  puntos: string[];
+  fechaCaptura: FechaIso | null;
+}
+
+export interface HechoFechado {
+  fecha: FechaIso | null;
+  descripcion: string;
+  productoIds: string[];
+}
+
+export interface ConceptoCfdi {
+  claveProdServ: string;
+  noIdentificacion: string;
+  cantidad: number | null;
+  claveUnidad: string;
+  unidad: string;
+  descripcion: string;
+  valorUnitario: number | null;
+  importe: number | null;
+}
+
+export interface Cfdi {
+  version: string;
+  serie: string;
+  folio: string;
+  /** Fecha y hora de emisión tal como viene en el XML. */
+  fechaHora: string;
+  /** Día de emisión, AAAA-MM-DD. */
+  fecha: FechaIso;
+  tipoDeComprobante: string;
+  moneda: string;
+  lugarExpedicion: string;
+  subTotal: number | null;
+  total: number | null;
+  emisor: { rfc: string; nombre: string; regimenFiscal: string };
+  receptor: { rfc: string; nombre: string; usoCfdi: string };
+  conceptos: ConceptoCfdi[];
+  timbre: { uuid: string; fechaTimbrado: string; rfcProvCertif: string } | null;
+}
+
+export interface RelacionConcepto {
+  indice: number;
+  mencionaMarca: boolean;
+  productoId: string | null;
+}
+
+/** Ficha de una prueba. Todos los campos pueden corregirse a mano. */
+export interface Prueba {
+  id: string;
+  tipo: TipoPrueba;
+  archivo?: string;
+  descripcion: string;
+  /** Fecha del hecho que la prueba acredita. null si no tiene. */
+  fecha: FechaIso | null;
+  /** La fecha consta en el propio documento o puede comprobarse. */
+  fechaComprobable: boolean;
+  productoIds: string[];
+  marca: EstadoMarca;
+  usuario: Usuario;
+  /** El abogado marcó que no existe vínculo entre el tercero y el titular. */
+  sinVinculo?: boolean;
+  timbrado?: boolean;
+  satVerificado?: boolean;
+  /** Catálogos y publicidad: hay prueba, aunque sea indiciaria, de que se distribuyó. */
+  distribucionAcreditada?: boolean;
+  /** Fotografías y publicidad: certificada o contenida en fe de hechos. */
+  certificada?: boolean;
+  vinculo?: DatosVinculo;
+  inspeccion?: DatosInspeccion;
+  /** Fe de hechos: cuenta la fecha de cada hecho, no la del instrumento. */
+  hechos?: HechoFechado[];
+  cfdi?: Cfdi;
+  relaciones?: RelacionConcepto[];
+  corregidaAMano?: boolean;
+}
+
+export type ValorProbatorio = 'principal' | 'indicio' | 'vinculo' | 'ninguno';
+
+export interface Calificacion {
+  fuerza: Fuerza;
+  valor: ValorProbatorio;
+  fueraDePeriodo: boolean;
+  vinculoPorAcreditar: boolean;
+  /** Hechos que la prueba acredita. */
+  acredita: string[];
+  razones: string[];
+  advertencias: string[];
+  sugerencias: string[];
+  /** Registros digitales de apoyo. Verificar texto antes de citar en un escrito. */
+  apoyos: string[];
+}
