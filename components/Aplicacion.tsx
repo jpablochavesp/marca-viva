@@ -1,28 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import asuntoEjemplo from '@/ejemplo/asunto.json';
+import archivosEjemplo from '@/ejemplo/cfdi.json';
+import adicionalesEjemplo from '@/ejemplo/pruebas-adicionales.json';
 import { estadoVacio, guardarEstado, leerEstado } from '@/lib/almacen.ts';
 import type { Estado } from '@/lib/almacen.ts';
-import type { Asunto } from '@/lib/tipos.ts';
+import { calcularCobertura } from '@/lib/cobertura.ts';
+import type { Asunto, Prueba } from '@/lib/tipos.ts';
 import { FormularioAsunto } from './FormularioAsunto';
-import { ResumenVentana } from './ResumenVentana';
+import { Huecos } from './Huecos';
+import { Matriz } from './Matriz';
+import { Pruebas, fichasDesdeArchivos } from './Pruebas';
+import { ResumenVentana, faltantes } from './ResumenVentana';
 import { BOTON } from './ui';
 
 type Seccion = 'asunto' | 'pruebas' | 'matriz' | 'huecos' | 'capitulo';
 
 const SECCIONES: { id: Seccion; texto: string; lista: boolean }[] = [
   { id: 'asunto', texto: 'Asunto', lista: true },
-  { id: 'pruebas', texto: 'Pruebas', lista: false },
-  { id: 'matriz', texto: 'Matriz de cobertura', lista: false },
-  { id: 'huecos', texto: 'Reporte de huecos', lista: false },
+  { id: 'pruebas', texto: 'Pruebas', lista: true },
+  { id: 'matriz', texto: 'Matriz de cobertura', lista: true },
+  { id: 'huecos', texto: 'Reporte de huecos', lista: true },
   { id: 'capitulo', texto: 'Capítulo de pruebas', lista: false },
 ];
 
 export function Aplicacion() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [seccion, setSeccion] = useState<Seccion>('asunto');
+  const [abierta, setAbierta] = useState<string | null>(null);
   const [sinEspacio, setSinEspacio] = useState(false);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState('');
 
   // El estado vive en el navegador: se lee después de montar para no romper la hidratación.
   useEffect(() => {
@@ -30,24 +39,56 @@ export function Aplicacion() {
     setEstado(leerEstado());
   }, []);
 
+  const completo = estado ? faltantes(estado.asunto).length === 0 : false;
+  const cobertura = useMemo(
+    () => (estado && completo ? calcularCobertura(estado.asunto, estado.pruebas) : null),
+    [estado, completo],
+  );
+
   const actualizar = (nuevo: Estado) => {
     setEstado(nuevo);
     setSinEspacio(!guardarEstado(nuevo));
   };
 
-  const cargarEjemplo = () => {
+  const cargarEjemplo = async () => {
     if (!estado) return;
     const hayDatos = estado.asunto.denominacion.trim() !== '' || estado.pruebas.length > 0;
     if (hayDatos && !window.confirm('Se reemplazará el asunto capturado por el asunto de ejemplo. ¿Continuar?')) return;
-    actualizar({
-      asunto: { ...(structuredClone(asuntoEjemplo) as Asunto), signo: '/ejemplo/varuma.svg' },
-      pruebas: [],
-    });
+    setCargando(true);
+    setError('');
+    try {
+      const asunto: Asunto = { ...(structuredClone(asuntoEjemplo) as Asunto), signo: '/ejemplo/varuma.svg' };
+      const archivos = (archivosEjemplo as string[]).map((nombre) => ({
+        nombre,
+        tipoMime: 'text/xml',
+        texto: async () => {
+          const r = await fetch(`/ejemplo/cfdi/${nombre}`);
+          if (!r.ok) throw new Error('no se pudo descargar el archivo de ejemplo.');
+          return r.text();
+        },
+      }));
+      const { nuevas, avisos } = await fichasDesdeArchivos(archivos, asunto, []);
+      if (avisos.length > 0) throw new Error(avisos[0]);
+      actualizar({ asunto, pruebas: [...nuevas, ...(structuredClone(adicionalesEjemplo) as Prueba[])] });
+      setAbierta(null);
+      setSeccion('matriz');
+    } catch (e) {
+      setError(`No se pudo cargar el ejemplo: ${e instanceof Error ? e.message : 'error desconocido'}`);
+    } finally {
+      setCargando(false);
+    }
   };
 
   const borrarTodo = () => {
     if (!window.confirm('Se borrará el asunto y todas sus pruebas de este navegador. ¿Continuar?')) return;
     actualizar(estadoVacio());
+    setSeccion('asunto');
+  };
+
+  const verPrueba = (id: string) => {
+    setAbierta(id);
+    setSeccion('pruebas');
+    window.setTimeout(() => document.getElementById(`prueba-${id}`)?.scrollIntoView({ block: 'start' }), 50);
   };
 
   return (
@@ -59,8 +100,8 @@ export function Aplicacion() {
             <p className="text-sm text-stone-500">Expediente de prueba de uso frente a una solicitud de caducidad</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" className={BOTON} onClick={cargarEjemplo} disabled={!estado}>
-              Cargar asunto de ejemplo
+            <button type="button" className={BOTON} onClick={() => void cargarEjemplo()} disabled={!estado || cargando}>
+              {cargando ? 'Cargando ejemplo…' : 'Cargar asunto de ejemplo'}
             </button>
             <button type="button" className={BOTON} onClick={borrarTodo} disabled={!estado}>
               Borrar todo
@@ -68,22 +109,27 @@ export function Aplicacion() {
           </div>
         </div>
         <nav className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-6" aria-label="Secciones">
-          {SECCIONES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              disabled={!s.lista}
-              onClick={() => setSeccion(s.id)}
-              className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
-                seccion === s.id
-                  ? 'border-stone-900 text-stone-900'
-                  : 'border-transparent text-stone-500 hover:text-stone-800 disabled:text-stone-300'
-              }`}
-            >
-              {s.texto}
-              {s.lista ? null : <span className="sr-only"> (disponible en una etapa posterior)</span>}
-            </button>
-          ))}
+          {SECCIONES.map((s) => {
+            const disponible = s.lista && (s.id === 'asunto' || completo);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                disabled={!disponible}
+                onClick={() => setSeccion(s.id)}
+                aria-current={seccion === s.id ? 'page' : undefined}
+                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
+                  seccion === s.id
+                    ? 'border-stone-900 text-stone-900'
+                    : 'border-transparent text-stone-500 hover:text-stone-800 disabled:text-stone-300'
+                }`}
+              >
+                {s.texto}
+                {s.id === 'pruebas' && estado && estado.pruebas.length > 0 ? ` (${estado.pruebas.length})` : ''}
+                {s.lista ? null : <span className="sr-only"> (disponible en una etapa posterior)</span>}
+              </button>
+            );
+          })}
         </nav>
       </header>
 
@@ -98,15 +144,29 @@ export function Aplicacion() {
           El navegador no pudo guardar los últimos cambios. Quite la imagen del signo o use una más ligera.
         </p>
       ) : null}
+      {error ? <p className="mx-auto mt-4 w-full max-w-6xl rounded-md bg-red-50 px-6 py-2 text-sm text-red-800">{error}</p> : null}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-6">
         {!estado ? (
           <p className="text-sm text-stone-500">Cargando…</p>
-        ) : (
+        ) : seccion === 'asunto' || !cobertura ? (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <FormularioAsunto asunto={estado.asunto} onCambio={(asunto) => actualizar({ ...estado, asunto })} />
             <ResumenVentana asunto={estado.asunto} />
           </div>
+        ) : seccion === 'pruebas' ? (
+          <Pruebas
+            asunto={estado.asunto}
+            pruebas={estado.pruebas}
+            cobertura={cobertura}
+            abierta={abierta}
+            onAbrir={setAbierta}
+            onCambio={(pruebas) => actualizar({ ...estado, pruebas })}
+          />
+        ) : seccion === 'matriz' ? (
+          <Matriz asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
+        ) : (
+          <Huecos asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
         )}
       </main>
 

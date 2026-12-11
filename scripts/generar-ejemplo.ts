@@ -159,13 +159,16 @@ export const pruebasAdicionales: Prueba[] = [
 ];
 
 function principal(): void {
-  rmSync('ejemplo/cfdi', { recursive: true, force: true });
-  mkdirSync('ejemplo/cfdi', { recursive: true });
+  rmSync('public/ejemplo/cfdi', { recursive: true, force: true });
+  mkdirSync('public/ejemplo/cfdi', { recursive: true });
+  const archivos: string[] = [];
   FACTURAS.forEach(([fecha, emisor, lineas], i) => {
     const n = i + 1;
     const nombre = `${emisor === 'T' ? 'VAR' : 'DIS'}-${String(n).padStart(4, '0')}_${fecha}.xml`;
-    writeFileSync(`ejemplo/cfdi/${nombre}`, xml(n, fecha, emisor, lineas), 'utf8');
+    archivos.push(nombre);
+    writeFileSync(`public/ejemplo/cfdi/${nombre}`, xml(n, fecha, emisor, lineas), 'utf8');
   });
+  writeFileSync('ejemplo/cfdi.json', `${JSON.stringify(archivos, null, 2)}\n`, 'utf8');
   writeFileSync('ejemplo/asunto.json', `${JSON.stringify(asunto, null, 2)}\n`, 'utf8');
   writeFileSync('ejemplo/pruebas-adicionales.json', `${JSON.stringify(pruebasAdicionales, null, 2)}\n`, 'utf8');
   console.log(`Ejemplo generado: ${FACTURAS.length} CFDI ficticios.`);

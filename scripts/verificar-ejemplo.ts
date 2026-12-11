@@ -7,9 +7,9 @@ import type { Asunto, Prueba } from '../lib/tipos.ts';
 
 const asunto: Asunto = JSON.parse(readFileSync('ejemplo/asunto.json', 'utf8'));
 const adicionales: Prueba[] = JSON.parse(readFileSync('ejemplo/pruebas-adicionales.json', 'utf8'));
-const pruebas: Prueba[] = readdirSync('ejemplo/cfdi')
+const pruebas: Prueba[] = readdirSync('public/ejemplo/cfdi')
   .sort()
-  .map((archivo) => fichaDesdeCfdi(readFileSync(`ejemplo/cfdi/${archivo}`, 'utf8'), archivo, asunto, archivo))
+  .map((archivo) => fichaDesdeCfdi(readFileSync(`public/ejemplo/cfdi/${archivo}`, 'utf8'), archivo, asunto, archivo))
   .concat(adicionales);
 
 const c = calcularCobertura(asunto, pruebas);
