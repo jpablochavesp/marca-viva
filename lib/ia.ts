@@ -123,6 +123,9 @@ function usuarioSegun(a: AnalisisArchivo, asunto: Asunto): Usuario {
   if (es(asunto.titular.rfc, asunto.titular.nombre)) return { tipo: 'titular' };
   const v = asunto.vinculados.find((x) => es(x.rfc, x.nombre));
   if (v) return { tipo: 'vinculado', vinculadoId: v.id };
+  // Solo una factura identifica con certeza a un emisor distinto. En lo demás (cuentas de redes
+  // sociales, rótulos) se deja al titular y el abogado lo corrige si no es así.
+  if (a.tipo !== 'factura_pdf') return { tipo: 'titular' };
   return { tipo: 'tercero', nombre: a.emisor ?? undefined, rfc: rfc || undefined };
 }
 
