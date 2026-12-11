@@ -147,7 +147,12 @@ export function Pruebas({ asunto, pruebas, cobertura, abierta, onAbrir, onCambio
     const cola = nuevas
       .filter((p) => p.tipo !== 'cfdi')
       .map((p) => ({ id: p.id, archivo: originales.find((f) => f.name === p.archivo) }))
-      .filter((x): x is { id: string; archivo: File } => !!x.archivo && esAnalizable(x.archivo));
+      .filter((x): x is { id: string; archivo: File } => !!x.archivo && esAnalizable(x.archivo))
+      .filter((x) => {
+        if (x.archivo.size <= 3_000_000) return true;
+        avisar(`${x.archivo.name}: pesa más de 3 MB y no se envió a la IA. Quedó como ficha por capturar a mano.`);
+        return false;
+      });
     const trabajar = async () => {
       for (let siguiente = cola.shift(); siguiente; siguiente = cola.shift()) await analizar(siguiente.id, siguiente.archivo);
     };
@@ -249,6 +254,7 @@ export function Pruebas({ asunto, pruebas, cobertura, abierta, onAbrir, onCambio
                         {ETIQUETA_TIPO[p.tipo]}
                         {analizando.includes(p.id) ? ' · La IA la está analizando' : ''}
                         {p.sugerenciaIA ? ' · La IA propone marcar una casilla' : ''}
+                        {p.marca === 'diferencia_por_decidir' ? ' · Diferencia de marca por decidir' : ''}
                         {c.fueraDePeriodo ? ' · Fuera de periodo, el IMPI no la valora' : ''}
                         {c.vinculoPorAcreditar ? ' · Vínculo por acreditar' : ''}
                         {c.advertencias.some((a) => a.startsWith('La marca no consta')) ? ' · La marca no consta en el XML' : ''}

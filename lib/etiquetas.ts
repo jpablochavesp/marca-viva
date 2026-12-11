@@ -36,8 +36,10 @@ export const ESTILO_FUERZA: Record<Fuerza, string> = {
 };
 
 export const ETIQUETA_MARCA: Record<EstadoMarca, string> = {
-  como_registrada: 'Aparece tal como fue registrada',
-  modificada: 'Aparece modificada',
+  como_registrada: 'Como fue registrada',
+  diferencia_por_decidir: 'Diferencia por decidir',
+  modificada_no_altera: 'Con modificaciones que no alteran el carácter distintivo',
+  modificada_altera: 'Con modificaciones que sí lo alteran',
   no_consta_xml: 'No consta en el XML',
   no_aparece: 'Confirmo que no aparece en ningún lado',
   sin_determinar: 'Sin determinar',

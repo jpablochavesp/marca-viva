@@ -49,7 +49,9 @@ export function cuatroPreguntas(p: Prueba, asunto: Asunto): Respuesta[] {
   let r3: Pick<Respuesta, 'respuesta' | 'estado'>;
   switch (p.marca) {
     case 'como_registrada': r3 = { respuesta: 'Sí, aparece como fue registrada.', estado: 'si' }; break;
-    case 'modificada': r3 = { respuesta: 'Aparece modificada. Revise que el cambio no altere su carácter distintivo.', estado: 'duda' }; break;
+    case 'diferencia_por_decidir': r3 = { respuesta: `Diferencia por decidir.${p.diferenciaMarca ? ` ${p.diferenciaMarca}` : ''}`, estado: 'duda' }; break;
+    case 'modificada_no_altera': r3 = { respuesta: 'Con modificaciones que no alteran su carácter distintivo.', estado: 'si' }; break;
+    case 'modificada_altera': r3 = { respuesta: 'Con modificaciones que sí alteran su carácter distintivo.', estado: 'no' }; break;
     case 'no_consta_xml': r3 = p.marcaEnImpresa
       ? { respuesta: 'No consta en el XML, pero se confirmó que aparece en la representación impresa.', estado: 'si' }
       : { respuesta: 'No consta en el XML. Confirme que aparece en la factura impresa.', estado: 'duda' }; break;

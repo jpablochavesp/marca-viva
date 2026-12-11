@@ -7,6 +7,7 @@ import { calcularVentana, enVentana } from './ventana.ts';
 import type { Ventana } from './ventana.ts';
 
 export const ETIQUETA_FUERA_DE_PERIODO = 'Fuera de periodo, el IMPI no la valora.';
+export const AVISO_DIFERENCIA = 'Diferencia por decidir entre el signo usado y el registrado. La calificación no baja hasta que usted decida (artículo 233 de la LFPPI).';
 export const AVISO_MARCA_NO_CONSTA = 'La marca no consta en el XML; confirma que aparece en la factura impresa.';
 
 const ORDEN: Fuerza[] = ['no_sirve', 'debil', 'media', 'fuerte'];
@@ -297,9 +298,13 @@ export function calificar(p: Prueba, asunto: Asunto, todas: Prueba[]): Calificac
     calificarIndicio(p, asunto, c);
   }
 
-  if (p.marca === 'modificada') {
+  if (p.marca === 'modificada_altera') {
     limitar(c, asunto.config.fuerza.marcaModificada);
-    c.razones.push('La marca aparece modificada. Revise que el cambio no altere su carácter distintivo (artículo 233 de la LFPPI).');
+    c.razones.push('La marca aparece con modificaciones que sí alteran su carácter distintivo (artículo 233 de la LFPPI).');
+  } else if (p.marca === 'modificada_no_altera') {
+    c.razones.push('La marca aparece con modificaciones que no alteran su carácter distintivo (artículo 233 de la LFPPI).');
+  } else if (p.marca === 'diferencia_por_decidir') {
+    c.advertencias.push(`${AVISO_DIFERENCIA}${p.diferenciaMarca ? ` ${p.diferenciaMarca}` : ''}`);
   } else if (p.marca === 'no_consta_xml' && TIPOS_FACTURA.includes(p.tipo)) {
     if (p.marcaEnImpresa) {
       c.razones.push('La marca no consta en el XML, pero se confirmó que aparece en la representación impresa de la factura.');

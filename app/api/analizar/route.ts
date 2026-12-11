@@ -5,7 +5,25 @@
 export const maxDuration = 60;
 
 const MODELO = process.env.OPENROUTER_MODEL || 'anthropic/claude-haiku-5.5';
-const LIMITE_ARCHIVO = 4_000_000; // caracteres del data URL
+const LIMITE_ARCHIVO = 4_000_000; // caracteres del data URL, unos 3 MB de archivo
+const LIMITE_SOLICITUD = 6_000_000; // caracteres de toda la solicitud
+const SOLICITUDES_POR_MINUTO = 20;
+
+// Límite simple por dirección IP. Vive en la memoria de cada instancia del servidor, así que es
+// un freno contra el abuso casual, no una garantía: el tope real es el límite de gasto de la llave.
+const visitas = new Map<string, number[]>();
+function excedeLimite(ip: string): boolean {
+  const ahora = Date.now();
+  const recientes = (visitas.get(ip) ?? []).filter((t) => ahora - t < 60_000);
+  if (recientes.length >= SOLICITUDES_POR_MINUTO) {
+    visitas.set(ip, recientes);
+    return true;
+  }
+  recientes.push(ahora);
+  visitas.set(ip, recientes);
+  if (visitas.size > 5000) visitas.clear();
+  return false;
+}
 const TIPOS = [
   'factura_pdf', 'listado_facturas', 'contrato_licencia', 'contrato_distribucion', 'acta_constitutiva',
   'constancia_fiscal', 'recibo_servicios', 'publicidad', 'catalogo', 'fotografia', 'publicacion_web',
@@ -81,7 +99,7 @@ function contexto(a: AsuntoMini): string {
 
 const INSTRUCCIONES_ARCHIVO = `Eres asistente de un abogado mexicano de propiedad intelectual que reúne pruebas de uso de una marca.
 Describe únicamente lo que consta en el documento. No inventes datos ni supongas fechas.
-- "marca": como_registrada si la marca aparece igual que en el registro; modificada si aparece con cambios; no_aparece si no se ve; sin_determinar si no puedes saberlo.
+- "marca": como_registrada si la marca aparece igual que en el registro; modificada si adviertes cualquier diferencia frente al signo registrado (describe la diferencia en explicacionMarca; no opines si altera el carácter distintivo, eso lo decide el abogado); no_aparece si no se ve; sin_determinar si no puedes saberlo.
 - "productoIds": solo identificadores de la lista. La relación es estricta: si el producto no está en la lista, deja el arreglo vacío.
 - "fecha": solo si es visible en el documento. Una fecha de captura o de publicación visible cuenta. Si no hay, null y fechaComprobable false.
 - No valores la prueba ni predigas el resultado. Responde en español.`;
@@ -133,7 +151,15 @@ async function llamarUnaVez(contenido: unknown[], instrucciones: string, nombre:
 
 export async function POST(request: Request) {
   try {
-    const datos = await request.json();
+    const ip = (request.headers.get('x-forwarded-for') ?? 'desconocida').split(',')[0].trim();
+    if (excedeLimite(ip)) {
+      return Response.json({ error: 'Demasiadas solicitudes en un minuto. Espere un momento y vuelva a intentarlo.' }, { status: 429 });
+    }
+    const crudo = await request.text();
+    if (crudo.length > LIMITE_SOLICITUD) {
+      return Response.json({ error: 'La solicitud es demasiado grande (máximo 3 MB por archivo).' }, { status: 413 });
+    }
+    const datos = JSON.parse(crudo);
     const asunto = datos?.asunto as AsuntoMini | undefined;
     if (!asunto || !Array.isArray(asunto.productos)) {
       return Response.json({ error: 'Solicitud incompleta.' }, { status: 400 });

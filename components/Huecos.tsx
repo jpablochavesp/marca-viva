@@ -179,6 +179,30 @@ export function Huecos({ asunto, pruebas, cobertura, onVerPrueba }: Props) {
         </Bloque>
       ) : null}
 
+      {cobertura.diferenciasPorDecidir.length > 0 ? (
+        <Bloque titulo="Diferencias de marca por decidir" cuenta={cobertura.diferenciasPorDecidir.length} tono="ambar">
+          <p>
+            Se detectó una diferencia entre el signo usado y el registrado. La calificación no baja hasta que decida en la ficha si la marca
+            aparece como fue registrada, con modificaciones que no alteran su carácter distintivo o con modificaciones que sí lo alteran
+            (artículo 233 de la LFPPI).
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            {cobertura.diferenciasPorDecidir.map((id) => {
+              const p = porId.get(id);
+              if (!p) return null;
+              return (
+                <li key={id}>
+                  <button type="button" className="text-left underline decoration-stone-300 underline-offset-2 hover:decoration-stone-700" onClick={() => onVerPrueba(id)}>
+                    {p.descripcion}
+                  </button>
+                  {p.diferenciaMarca ? <span className="text-stone-600">: {p.diferenciaMarca}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </Bloque>
+      ) : null}
+
       {cobertura.fueraDePeriodo.length > 0 ? (
         <Bloque titulo="Pruebas fuera de periodo" cuenta={cobertura.fueraDePeriodo.length} tono="neutro">
           <p>Su fecha queda fuera de la ventana. El IMPI no las valora y no cuentan para la matriz.</p>

@@ -55,6 +55,8 @@ export interface Cobertura {
   fueraDePeriodo: string[];
   noSirven: string[];
   vinculosPorAcreditar: string[];
+  /** Pruebas con una diferencia entre el signo usado y el registrado que el abogado debe decidir. */
+  diferenciasPorDecidir: string[];
 }
 
 /** Fechas dentro de la ventana en las que la prueba acredita algo sobre el producto. */
@@ -160,5 +162,8 @@ export function calcularCobertura(asunto: Asunto, pruebas: Prueba[]): Cobertura 
       .filter((p) => calificaciones[p.id].fuerza === 'no_sirve' && !calificaciones[p.id].fueraDePeriodo)
       .map((p) => p.id),
     vinculosPorAcreditar: pruebas.filter((p) => calificaciones[p.id].vinculoPorAcreditar).map((p) => p.id),
+    diferenciasPorDecidir: pruebas
+      .filter((p) => p.marca === 'diferencia_por_decidir' && calificaciones[p.id].fuerza !== 'no_sirve')
+      .map((p) => p.id),
   };
 }

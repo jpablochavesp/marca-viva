@@ -32,11 +32,22 @@ export const TIPOS_VINCULO: TipoPrueba[] = [
 
 /**
  * como_registrada: la marca aparece (en un CFDI, en el concepto o en el nombre del emisor).
+ * diferencia_por_decidir: se detectó una diferencia entre el signo usado y el registrado.
+ *   No baja la calificación: el abogado decide entre las tres opciones del artículo 233 LFPPI.
+ * modificada_no_altera: con modificaciones que no alteran el carácter distintivo (no baja).
+ * modificada_altera: con modificaciones que sí lo alteran (baja a débil).
  * no_consta_xml: CFDI cuyo XML no menciona la marca. No se descarta: suele aparecer en el
  *   logotipo de la representación impresa.
  * no_aparece: el abogado confirmó que la marca no aparece en ningún lado.
  */
-export type EstadoMarca = 'como_registrada' | 'modificada' | 'no_consta_xml' | 'no_aparece' | 'sin_determinar';
+export type EstadoMarca =
+  | 'como_registrada'
+  | 'diferencia_por_decidir'
+  | 'modificada_no_altera'
+  | 'modificada_altera'
+  | 'no_consta_xml'
+  | 'no_aparece'
+  | 'sin_determinar';
 
 export interface Producto {
   id: string;
@@ -188,6 +199,8 @@ export interface Prueba {
   fechaComprobable: boolean;
   productoIds: string[];
   marca: EstadoMarca;
+  /** Descripción de la diferencia entre el signo usado y el registrado. */
+  diferenciaMarca?: string;
   usuario: Usuario;
   /** El abogado marcó que no existe vínculo entre el tercero y el titular. */
   sinVinculo?: boolean;

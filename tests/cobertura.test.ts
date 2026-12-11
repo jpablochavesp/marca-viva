@@ -132,3 +132,10 @@ test('distingue producto sin ninguna prueba de producto que solo tiene pruebas s
   assert.equal(miel?.nivel, 'rojo');
   assert.equal(miel?.soloSinFecha, false);
 });
+
+test('las diferencias de marca por decidir se listan y no bajan la cobertura', () => {
+  const p = prueba({ id: 'dif', marca: 'diferencia_por_decidir' });
+  const c = calcularCobertura(asunto, [p]);
+  assert.deepEqual(c.diferenciasPorDecidir, ['dif']);
+  assert.equal(c.filas[0].celdas.find((x) => x.mes === '2025-03')?.nivel, 'fuerte');
+});

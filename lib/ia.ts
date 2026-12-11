@@ -1,13 +1,13 @@
 // Cliente de la ruta /api/analizar. La IA propone; el abogado revisa y corrige.
 
 import { normalizar } from './cfdi.ts';
-import type { Asunto, EstadoMarca, Prueba, TipoPrueba, Usuario } from './tipos.ts';
+import type { Asunto, Prueba, TipoPrueba, Usuario } from './tipos.ts';
 import { esFechaValida } from './ventana.ts';
 
 export interface AnalisisArchivo {
   tipo: TipoPrueba;
   descripcion: string;
-  marca: EstadoMarca;
+  marca: 'como_registrada' | 'modificada' | 'no_aparece' | 'sin_determinar';
   explicacionMarca: string;
   productoIds: string[];
   fecha: string | null;
@@ -84,6 +84,11 @@ async function imagenLigera(fuente: Blob | string): Promise<string> {
   }
 }
 
+async function huella(texto: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export function esAnalizable(archivo: File): boolean {
   return archivo.type.startsWith('image/') || archivo.type === 'application/pdf' || /\.pdf$/i.test(archivo.name);
 }
@@ -99,7 +104,25 @@ export async function analizarArchivo(archivo: File, asunto: Asunto): Promise<An
       signo = undefined;
     }
   }
-  const r = await pedir<AnalisisArchivo>({ modo: 'archivo', asunto: asuntoMini(asunto), signo, archivo: { nombre: archivo.name, dataUrl } });
+  // Estabilidad: el signo de referencia se envía siempre que el asunto lo tiene, la temperatura
+  // es 0 en el servidor y el resultado se recuerda por huella del archivo y del asunto, de modo
+  // que la misma imagen da el mismo resultado en este navegador.
+  const cuerpo = { modo: 'archivo', asunto: asuntoMini(asunto), signo, archivo: { nombre: archivo.name, dataUrl } };
+  const clave = `marca-viva:ia:${await huella(JSON.stringify({ ...cuerpo, archivo: dataUrl }))}`;
+  let r: AnalisisArchivo | null = null;
+  try {
+    r = JSON.parse(window.localStorage.getItem(clave) ?? 'null') as AnalisisArchivo | null;
+  } catch {
+    r = null;
+  }
+  if (!r) {
+    r = await pedir<AnalisisArchivo>(cuerpo);
+    try {
+      window.localStorage.setItem(clave, JSON.stringify(r));
+    } catch {
+      // Sin espacio: se analiza de nuevo la próxima vez.
+    }
+  }
   const validos = new Set(asunto.productos.map((p) => p.id));
   return {
     ...r,
@@ -139,7 +162,9 @@ export function aplicarAnalisis(p: Prueba, a: AnalisisArchivo, asunto: Asunto): 
     fecha: a.fecha,
     fechaComprobable: a.fecha !== null && a.fechaComprobable,
     productoIds: a.productoIds,
-    marca: a.marca,
+    // La IA no baja la calificación: una diferencia queda por decidir.
+    marca: a.marca === 'modificada' ? 'diferencia_por_decidir' : a.marca,
+    diferenciaMarca: a.marca === 'modificada' ? a.explicacionMarca : undefined,
     usuario: usuarioSegun(a, asunto),
     timbrado: a.tipo === 'factura_pdf' ? !!a.uuid : p.timbrado,
     inspeccion: esInspeccion ? { url: a.url ?? '', puntos: p.inspeccion?.puntos ?? [], fechaCaptura: a.fecha } : p.inspeccion,

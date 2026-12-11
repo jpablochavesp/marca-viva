@@ -34,8 +34,12 @@ test('marca ausente o producto ajeno al registro: no sirve', () => {
   assert.ok(c.apoyos.includes('2011077'));
 });
 
-test('marca modificada: débil', () => {
-  assert.equal(sola(prueba({ id: 'a', marca: 'modificada' })).fuerza, 'debil');
+test('marca: solo baja a débil cuando el abogado decide que la modificación altera el carácter distintivo', () => {
+  assert.equal(sola(prueba({ id: 'a', marca: 'modificada_altera' })).fuerza, 'debil');
+  assert.equal(sola(prueba({ id: 'a', marca: 'modificada_no_altera' })).fuerza, 'fuerte');
+  const porDecidir = sola(prueba({ id: 'a', marca: 'diferencia_por_decidir', diferenciaMarca: 'Aparece sin el diseño.' }));
+  assert.equal(porDecidir.fuerza, 'fuerte');
+  assert.ok(porDecidir.advertencias.some((x) => /Diferencia por decidir/.test(x) && /sin el diseño/.test(x)));
 });
 
 test('factura de tercero: media y pide el vínculo; débil si se marca que no lo hay', () => {

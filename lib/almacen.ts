@@ -39,7 +39,10 @@ export function leerEstado(): Estado {
         ...e.asunto,
         config: { ...base.config, ...e.asunto?.config, fuerza: { ...base.config.fuerza, ...e.asunto?.config?.fuerza } },
       },
-      pruebas: Array.isArray(e.pruebas) ? e.pruebas : [],
+      // Versiones anteriores guardaban "modificada": ahora es una diferencia que el abogado decide.
+      pruebas: (Array.isArray(e.pruebas) ? e.pruebas : []).map((p) =>
+        (p.marca as string) === 'modificada' ? { ...p, marca: 'diferencia_por_decidir' as const, diferenciaMarca: p.diferenciaMarca ?? p.analisisIA } : p,
+      ),
     };
   } catch {
     return estadoVacio();

@@ -90,6 +90,19 @@ export function FichaPrueba({ prueba: p, asunto, calificacion: c, onCambio, onQu
         </div>
       ) : null}
 
+      {p.marca === 'diferencia_por_decidir' ? (
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="font-semibold">Diferencia por decidir entre el signo usado y el registrado</p>
+          {p.diferenciaMarca ? <p className="mt-1">{p.diferenciaMarca}</p> : null}
+          <p className="mt-1">La calificación no baja mientras no decida. ¿Cómo aparece la marca? (artículo 233 de la LFPPI)</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={BOTON} onClick={() => cambiar({ marca: 'como_registrada' })}>Como fue registrada</button>
+            <button type="button" className={BOTON} onClick={() => cambiar({ marca: 'modificada_no_altera' })}>Con modificaciones que no alteran el carácter distintivo</button>
+            <button type="button" className={BOTON} onClick={() => cambiar({ marca: 'modificada_altera' })}>Con modificaciones que sí lo alteran</button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2 text-sm">
           <p className="font-semibold text-stone-900">Por qué se califica así</p>
