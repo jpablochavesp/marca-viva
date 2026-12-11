@@ -43,6 +43,7 @@ export function generarCapitulo(asunto: Asunto, pruebas: Prueba[], cobertura: Co
   );
   const numero = new Map(ordenadas.map((p, i) => [p.id, i + 1]));
   const notas: string[] = [];
+  const satPendiente: number[] = [];
 
   const quien = (p: Prueba): string => {
     if (p.usuario.tipo === 'titular') return 'la persona titular del registro';
@@ -73,7 +74,7 @@ export function generarCapitulo(asunto: Asunto, pruebas: Prueba[], cobertura: Co
         }
       }
       if (p.marca === 'no_consta_xml' && !p.marcaEnImpresa) notas.push(`Prueba ${n}: la marca no consta en el XML. Confirme que aparece en la factura impresa antes de ofrecerla.`);
-      if (p.timbrado !== false && !p.satVerificado) notas.push(`Prueba ${n}: verificación ante el SAT pendiente.`);
+      if (p.timbrado !== false && !p.satVerificado && n) satPendiente.push(n);
       return texto;
     }
 
@@ -120,6 +121,9 @@ export function generarCapitulo(asunto: Asunto, pruebas: Prueba[], cobertura: Co
   // Una razón social que termina en punto no debe dejar dos puntos seguidos.
   const numeradas = ordenadas.map((p) => ({ numero: numero.get(p.id) as number, id: p.id, texto: textoDe(p).replace(/\.{2,}/g, '.') }));
 
+  if (satPendiente.length > 0) {
+    notas.push(`Verificación ante el SAT pendiente en ${satPendiente.length} facturas (pruebas ${lista(satPendiente.map(String))}).`);
+  }
   for (const f of cobertura.filas) {
     if (f.nivel === 'rojo') notas.push(`No se ofrece ninguna prueba ${f.soloSinFecha ? 'con fecha ' : ''}respecto de ${nombreProducto(f.productoId)}: riesgo de caducidad parcial (artículo 235 de la LFPPI).`);
   }
