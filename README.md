@@ -2,7 +2,7 @@
 
 Herramienta para el abogado que defiende una marca frente a una solicitud de declaración administrativa de caducidad por falta de uso ante el IMPI. Ordena las pruebas de uso, las califica, muestra qué meses y qué productos están cubiertos y detecta los huecos.
 
-Proyecto construido durante el Legal AI Hackathon by Lawgic. Todo el código se escribió el día del evento.
+Proyecto construido durante el Legal AI Hackathon by Lawgic. El esqueleto del proyecto salió del generador oficial de Next.js (`create-next-app`); todo lo demás se escribió el día del evento.
 
 ## Qué hace
 
@@ -41,9 +41,9 @@ Todos los datos de ejemplo son ficticios (ver `ejemplo/LEEME.md`). El repositori
 La lógica se prueba con el corredor de pruebas integrado de Node, sin dependencias:
 
 ```
-node --test tests/*.test.ts
+npm test
 ```
 
 ## Estado
 
-En construcción. Por ahora contiene la lógica pura en TypeScript, sus pruebas y el asunto de ejemplo, sin interfaz.
+En construcción.
