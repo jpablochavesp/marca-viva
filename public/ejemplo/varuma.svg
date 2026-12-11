@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Signo ficticio VARUMA y diseño">
+  <rect width="320" height="200" fill="#ffffff"/>
+  <g fill="none" stroke="#1c1917" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M118 34 L160 104 L202 34"/>
+    <path d="M136 34 L160 74 L184 34" stroke="#b45309"/>
+  </g>
+  <text x="160" y="158" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="8" fill="#1c1917">VARUMA</text>
+</svg>

@@ -101,6 +101,8 @@ export interface Asunto {
   denominacion: string;
   tipoMarca: 'nominativa' | 'mixta' | 'innominada' | 'tridimensional' | 'otra';
   clase: string;
+  /** Imagen del signo, si la marca es mixta o innominada: data URL o ruta pública. */
+  signo?: string;
   productos: Producto[];
   titular: { nombre: string; rfc?: string };
   vinculados: Vinculado[];
