@@ -34,13 +34,13 @@ const ESQUEMA_ARCHIVO = {
   ],
   properties: {
     tipo: { type: 'string', enum: TIPOS },
-    descripcion: { type: 'string', description: 'Qué se ve en el documento, en una o dos oraciones.' },
+    descripcion: { type: 'string', description: 'Qué se ve en el documento, en una oración breve.' },
     marca: { type: 'string', enum: ['como_registrada', 'modificada', 'no_aparece', 'sin_determinar'] },
-    explicacionMarca: { type: 'string', description: 'Dónde aparece la marca y si coincide con el signo registrado.' },
+    explicacionMarca: { type: 'string', description: 'Dónde aparece la marca y si coincide con el signo registrado. Máximo dos oraciones.' },
     productoIds: { type: 'array', items: { type: 'string' }, description: 'Identificadores de los productos del registro que el documento muestra. Vacío si ninguno.' },
     fecha: textoONulo('Fecha visible del hecho, en formato AAAA-MM-DD. null si no hay fecha visible.'),
     fechaComprobable: { type: 'boolean', description: 'true solo si la fecha consta en el propio documento.' },
-    explicacionFecha: { type: 'string' },
+    explicacionFecha: { type: 'string', description: 'Una oración.' },
     emisor: textoONulo('Nombre de quien emite el documento o usa la marca, si consta.'),
     rfcEmisor: textoONulo('RFC del emisor, si consta.'),
     uuid: textoONulo('Folio fiscal (UUID) si es una factura.'),
@@ -91,6 +91,16 @@ Para cada concepto de factura indica si su texto menciona la marca y a qué prod
 La relación es estricta: si el concepto no corresponde claramente a un producto de la lista, productoId es null. No inventes.`;
 
 async function llamar(contenido: unknown[], instrucciones: string, nombre: string, esquema: object): Promise<unknown> {
+  try {
+    return await llamarUnaVez(contenido, instrucciones, nombre, esquema);
+  } catch (e) {
+    // Una respuesta cortada o mal formada se reintenta una sola vez.
+    if (e instanceof SyntaxError) return llamarUnaVez(contenido, instrucciones, nombre, esquema);
+    throw e;
+  }
+}
+
+async function llamarUnaVez(contenido: unknown[], instrucciones: string, nombre: string, esquema: object): Promise<unknown> {
   const llave = process.env.OPENROUTER_API_KEY;
   if (!llave) throw new Error('Falta configurar OPENROUTER_API_KEY en el servidor.');
   const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -98,7 +108,7 @@ async function llamar(contenido: unknown[], instrucciones: string, nombre: strin
     headers: { Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json', 'X-Title': 'Marca Viva' },
     body: JSON.stringify({
       model: MODELO,
-      max_tokens: 900,
+      max_tokens: 3000,
       temperature: 0,
       messages: [
         { role: 'system', content: instrucciones },
@@ -167,6 +177,7 @@ export async function POST(request: Request) {
     const resultado = await llamar(contenido, INSTRUCCIONES_ARCHIVO, 'analisis_prueba', ESQUEMA_ARCHIVO);
     return Response.json({ resultado, modelo: MODELO });
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : 'Error desconocido.' }, { status: 502 });
+    const mensaje = e instanceof SyntaxError ? 'La IA devolvió una respuesta incompleta. Vuelva a intentarlo.' : e instanceof Error ? e.message : 'Error desconocido.';
+    return Response.json({ error: mensaje }, { status: 502 });
   }
 }
