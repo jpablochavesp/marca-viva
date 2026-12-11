@@ -29,6 +29,7 @@ Proyecto construido durante el Legal AI Hackathon by Lawgic. El esqueleto del pr
 | Calificación de fuerza de cada prueba | Sin IA. Reglas configurables en `lib/calificacion.ts` |
 | Matriz de cobertura y huecos | Sin IA. Cálculo en `lib/cobertura.ts` |
 | Relación de conceptos de factura que el texto no permite ubicar | Con IA. Solo propone a qué producto del registro corresponde el concepto |
+| Borrador del capítulo de pruebas | Sin IA. Texto armado con las fichas en `lib/capitulo.ts` |
 | Descripción de imágenes y PDF | Con IA. Describe qué se ve, si aparece la marca, qué producto muestra y si hay fecha visible. Propone los datos de la ficha |
 | Factura impresa (PDF) de un CFDI ya cargado | Con IA. Revisa si aparece el logotipo y propone marcar la casilla; la decisión es del abogado |
 

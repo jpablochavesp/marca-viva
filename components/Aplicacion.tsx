@@ -13,6 +13,7 @@ import { Huecos } from './Huecos';
 import { Matriz } from './Matriz';
 import { Pruebas, fichasDesdeArchivos } from './Pruebas';
 import { ResumenVentana, faltantes } from './ResumenVentana';
+import { CapituloPruebas } from './CapituloPruebas';
 import { BOTON } from './ui';
 
 type Seccion = 'asunto' | 'pruebas' | 'matriz' | 'huecos' | 'capitulo';
@@ -22,7 +23,7 @@ const SECCIONES: { id: Seccion; texto: string; lista: boolean }[] = [
   { id: 'pruebas', texto: 'Pruebas', lista: true },
   { id: 'matriz', texto: 'Matriz de cobertura', lista: true },
   { id: 'huecos', texto: 'Reporte de huecos', lista: true },
-  { id: 'capitulo', texto: 'Capítulo de pruebas', lista: false },
+  { id: 'capitulo', texto: 'Capítulo de pruebas', lista: true },
 ];
 
 export function Aplicacion() {
@@ -173,8 +174,10 @@ export function Aplicacion() {
           />
         ) : seccion === 'matriz' ? (
           <Matriz asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
-        ) : (
+        ) : seccion === 'huecos' ? (
           <Huecos asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
+        ) : (
+          <CapituloPruebas asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
         )}
       </main>
 

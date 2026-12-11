@@ -2,6 +2,7 @@
 // Uso: node scripts/verificar-ejemplo.ts
 import { readdirSync, readFileSync } from 'node:fs';
 import { fichaDesdeCfdi } from '../lib/cfdi.ts';
+import { capituloEnTexto, generarCapitulo } from '../lib/capitulo.ts';
 import { calcularCobertura } from '../lib/cobertura.ts';
 import type { Asunto, Prueba } from '../lib/tipos.ts';
 
@@ -19,6 +20,10 @@ for (const f of c.filas) {
   const celdas = f.celdas.map((x) => SIMBOLO[x.nivel]).join('');
   const huecos = f.rachasSinFactura.map((r) => `${r.desde} a ${r.hasta} (${r.meses})`).join('; ');
   console.log(`${f.productoId.padEnd(11)} ${celdas} ${f.nivel.padEnd(6)} operaciones=${f.operaciones} esporadico=${f.usoEsporadico} huecos=[${huecos}]`);
+}
+if (process.argv.includes('--capitulo')) {
+  const cap = generarCapitulo(asunto, pruebas, c);
+  console.log(`\n${capituloEnTexto(cap)}\n\nNOTAS PARA EL ABOGADO\n${cap.notas.map((n) => `- ${n}`).join('\n')}\n`);
 }
 console.log('Fuera de periodo:', c.fueraDePeriodo.join(', '));
 console.log('No sirven:', c.noSirven.join(', '));

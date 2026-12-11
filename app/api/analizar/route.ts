@@ -139,7 +139,7 @@ async function llamarUnaVez(contenido: unknown[], instrucciones: string, nombre:
   if (!r.ok) {
     const detalle = cuerpo?.error?.message ? String(cuerpo.error.message).slice(0, 200) : `código ${r.status}`;
     if (/balance|credits/i.test(detalle)) {
-      throw new Error('La cuenta de OpenRouter no tiene saldo suficiente para esta lectura (los PDF requieren al menos 0.50 USD de saldo).');
+      throw new Error('La lectura de PDF con IA está desactivada: la cuenta de OpenRouter no tiene el saldo mínimo que exige (0.50 USD). Capture la ficha a mano; si es la factura impresa de un CFDI, marque en su ficha la casilla "La marca aparece en la representación impresa".');
     }
     throw new Error(`El servicio de IA respondió con error: ${detalle}`);
   }

@@ -117,10 +117,9 @@ export function Pruebas({ asunto, pruebas, cobertura, abierta, onAbrir, onCambio
       const cfdi = a.tipo === 'factura_pdf' ? cfdiCorrespondiente(a, recientes.current) : undefined;
       onCambio((previas) => {
         if (cfdi) {
-          const vio = a.marca === 'como_registrada' || a.marca === 'modificada';
-          const sugerencia = vio
-            ? `La IA revisó la representación impresa "${archivo.name}" y vio la marca: ${a.explicacionMarca} Si coincide, marque la casilla "La marca aparece en la representación impresa".`
-            : `La IA revisó la representación impresa "${archivo.name}" y no encontró la marca: ${a.explicacionMarca}`;
+          const sugerencia = a.marca === 'no_aparece'
+            ? `La IA revisó la representación impresa "${archivo.name}" y no encontró la marca: ${a.explicacionMarca}`
+            : `La IA revisó la representación impresa "${archivo.name}": ${a.explicacionMarca} Si usted confirma que la marca aparece, marque la casilla "La marca aparece en la representación impresa".`;
           return previas
             .filter((p) => p.id !== id)
             .map((p) => (p.id === cfdi.id ? { ...p, impresa: archivo.name, sugerenciaIA: sugerencia } : p));
@@ -149,7 +148,8 @@ export function Pruebas({ asunto, pruebas, cobertura, abierta, onAbrir, onCambio
       .map((p) => ({ id: p.id, archivo: originales.find((f) => f.name === p.archivo) }))
       .filter((x): x is { id: string; archivo: File } => !!x.archivo && esAnalizable(x.archivo))
       .filter((x) => {
-        if (x.archivo.size <= 3_000_000) return true;
+        // Las imágenes se reducen antes de enviarse; el tope aplica a los PDF.
+        if (x.archivo.type.startsWith('image/') || x.archivo.size <= 3_000_000) return true;
         avisar(`${x.archivo.name}: pesa más de 3 MB y no se envió a la IA. Quedó como ficha por capturar a mano.`);
         return false;
       });
