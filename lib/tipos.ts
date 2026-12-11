@@ -206,6 +206,12 @@ export interface Prueba {
   cfdi?: Cfdi;
   relaciones?: RelacionConcepto[];
   corregidaAMano?: boolean;
+  /** Explicación de la IA sobre lo que vio. Es una propuesta: el abogado la revisa. */
+  analisisIA?: string;
+  /** Propuesta de la IA que requiere una decisión del abogado (por ejemplo, marcar una casilla). */
+  sugerenciaIA?: string;
+  /** Nombre del archivo con la representación impresa de la factura. */
+  impresa?: string;
 }
 
 export type ValorProbatorio = 'principal' | 'indicio' | 'vinculo' | 'ninguno';

@@ -28,7 +28,11 @@ Proyecto construido durante el Legal AI Hackathon by Lawgic. El esqueleto del pr
 | Relación inicial entre concepto facturado, marca y producto | Sin IA. Coincidencia de texto, corregible a mano |
 | Calificación de fuerza de cada prueba | Sin IA. Reglas configurables en `lib/calificacion.ts` |
 | Matriz de cobertura y huecos | Sin IA. Cálculo en `lib/cobertura.ts` |
-| Descripción de imágenes y PDF | Con IA (pendiente de construir) |
+| Relación de conceptos de factura que el texto no permite ubicar | Con IA. Solo propone a qué producto del registro corresponde el concepto |
+| Descripción de imágenes y PDF | Con IA. Describe qué se ve, si aparece la marca, qué producto muestra y si hay fecha visible. Propone los datos de la ficha |
+| Factura impresa (PDF) de un CFDI ya cargado | Con IA. Revisa si aparece el logotipo y propone marcar la casilla; la decisión es del abogado |
+
+La IA se consume por OpenRouter desde una sola ruta del servidor (`app/api/analizar/route.ts`). La IA nunca califica la prueba ni decide: propone datos que el abogado revisa y puede corregir. La llave vive en una variable de entorno del servidor y no está en el repositorio.
 
 El código se escribió con asistencia de Claude Code, bajo la dirección jurídica del autor.
 

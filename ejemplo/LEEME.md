@@ -18,4 +18,6 @@ Todo lo que hay en esta carpeta es ficticio. La marca, el titular, la distribuid
 
 Además hay una factura anterior a la ventana y una, del 13 de mayo de 2025, cuyo XML no menciona la marca: queda en media hasta marcar la casilla "la marca aparece en la representación impresa".
 
+En `public/ejemplo/archivos` hay tres archivos para probar el análisis con IA: la representación impresa de la factura VAR-0011, una captura de publicación con fecha visible y una fotografía sin fecha. Se dibujan con `python scripts/generar-imagenes.py`.
+
 Los XML están en `public/ejemplo/cfdi` para que la aplicación pueda cargarlos con el botón "Cargar asunto de ejemplo". Los archivos se generan con `node scripts/generar-ejemplo.ts` y se comprueban con `node scripts/verificar-ejemplo.ts`.

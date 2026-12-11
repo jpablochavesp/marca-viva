@@ -82,6 +82,14 @@ export function FichaPrueba({ prueba: p, asunto, calificacion: c, onCambio, onQu
         ))}
       </div>
 
+      {p.sugerenciaIA || p.analisisIA ? (
+        <div className="rounded-md border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950">
+          <p className="font-semibold">Propuesta de la IA. Revísela antes de darla por buena.</p>
+          {p.sugerenciaIA ? <p className="mt-1">{p.sugerenciaIA}</p> : null}
+          {p.analisisIA ? <p className="mt-1">{p.analisisIA}</p> : null}
+        </div>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2 text-sm">
           <p className="font-semibold text-stone-900">Por qué se califica así</p>

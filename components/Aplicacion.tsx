@@ -45,9 +45,17 @@ export function Aplicacion() {
     [estado, completo],
   );
 
-  const actualizar = (nuevo: Estado) => {
-    setEstado(nuevo);
-    setSinEspacio(!guardarEstado(nuevo));
+  // Cada cambio se guarda en el navegador.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (estado) setSinEspacio(!guardarEstado(estado));
+  }, [estado]);
+
+  const actualizar = (nuevo: Estado) => setEstado(nuevo);
+
+  /** Cambios a las pruebas a partir del estado más reciente: el análisis con IA llega después. */
+  const cambiarPruebas = (cambio: (previas: Prueba[]) => Prueba[]) => {
+    setEstado((previo) => (previo ? { ...previo, pruebas: cambio(previo.pruebas) } : previo));
   };
 
   const cargarEjemplo = async () => {
@@ -161,7 +169,7 @@ export function Aplicacion() {
             cobertura={cobertura}
             abierta={abierta}
             onAbrir={setAbierta}
-            onCambio={(pruebas) => actualizar({ ...estado, pruebas })}
+            onCambio={cambiarPruebas}
           />
         ) : seccion === 'matriz' ? (
           <Matriz asunto={estado.asunto} pruebas={estado.pruebas} cobertura={cobertura} onVerPrueba={verPrueba} />
