@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { capituloEnTexto, generarCapitulo } from '@/lib/capitulo.ts';
+import { capituloEnTexto, generarCapitulo, gruposConPruebas, romano } from '@/lib/capitulo.ts';
 import type { Cobertura } from '@/lib/cobertura.ts';
 import type { Asunto, Prueba } from '@/lib/tipos.ts';
 import { BOTON, BOTON_PRINCIPAL } from './ui';
@@ -46,7 +46,10 @@ export function CapituloPruebas({ asunto, pruebas, cobertura, onVerPrueba }: Pro
     const parrafos = [
       `<p style="text-align:center"><b>${escapar(capitulo.titulo)}</b></p>`,
       `<p>${escapar(capitulo.introduccion)}</p>`,
-      ...capitulo.pruebas.map((p) => `<p><b>${p.numero}.</b> ${escapar(p.texto)}</p>`),
+      ...gruposConPruebas(capitulo).flatMap((g) => [
+        `<p><b>${romano(g.indice)}. ${escapar(g.titulo)}</b></p>`,
+        ...g.pruebas.map((p) => `<p><b>${p.numero}.</b> ${escapar(p.texto)}</p>`),
+      ]),
       `<p>${escapar(capitulo.cierre)}</p>`,
     ].join('\n');
     const html = `<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.5}p{text-align:justify;margin:0 0 12pt}</style></head><body>${parrafos}</body></html>`;
@@ -79,18 +82,23 @@ export function CapituloPruebas({ asunto, pruebas, cobertura, onVerPrueba }: Pro
         <div className="mt-5 space-y-4 font-serif text-[15px] leading-7 text-stone-900">
           <p className="text-center font-bold tracking-wide">{capitulo.titulo}</p>
           <p className="text-justify">{capitulo.introduccion}</p>
-          {capitulo.pruebas.map((p) => (
-            <p key={p.id} className="text-justify">
-              <button
-                type="button"
-                className="font-bold underline decoration-stone-300 underline-offset-2 hover:decoration-stone-700"
-                title="Ver la ficha de esta prueba"
-                onClick={() => onVerPrueba(p.id)}
-              >
-                {p.numero}.
-              </button>{' '}
-              {p.texto}
-            </p>
+          {gruposConPruebas(capitulo).map((g) => (
+            <div key={g.titulo} className="space-y-4">
+              <p className="pt-2 font-bold">{romano(g.indice)}. {g.titulo}</p>
+              {g.pruebas.map((p) => (
+                <p key={p.id} className="text-justify">
+                  <button
+                    type="button"
+                    className="font-bold underline decoration-stone-300 underline-offset-2 hover:decoration-stone-700"
+                    title="Ver la ficha de esta prueba"
+                    onClick={() => onVerPrueba(p.id)}
+                  >
+                    {p.numero}.
+                  </button>{' '}
+                  {p.texto}
+                </p>
+              ))}
+            </div>
           ))}
           <p className="text-justify">{capitulo.cierre}</p>
         </div>
