@@ -16,6 +16,6 @@ Todo lo que hay en esta carpeta es ficticio. La marca, el titular, la distribuid
 | Gorras | Solo cinco facturas de la distribuidora; el contrato no las ampara | Ámbar, vínculo por acreditar |
 | Calcetines | Ninguna venta | Rojo |
 
-Además hay una factura anterior a la ventana y una cuyo concepto no menciona la marca.
+Además hay una factura anterior a la ventana y una, del 13 de mayo de 2025, cuyo XML no menciona la marca: queda en media hasta marcar la casilla "la marca aparece en la representación impresa".
 
 Los archivos se generan con `node scripts/generar-ejemplo.ts` y se comprueban con `node scripts/verificar-ejemplo.ts`.

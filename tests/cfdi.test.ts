@@ -56,11 +56,14 @@ test('la ficha relaciona el concepto con la marca y el producto del registro', (
   assert.equal(ficha.fecha, '2025-03-10');
 });
 
-test('la ficha distingue marca ausente, producto ajeno al registro y emisor', () => {
+test('la ficha distingue marca que no consta en el XML, producto ajeno al registro y emisor', () => {
   const asunto = asuntoDePrueba();
   const sinMarca = fichaDesdeCfdi(xmlCfdi({ descripcion: 'Café molido genérico 500 g' }), 'a.xml', asunto, 'a');
-  assert.equal(sinMarca.marca, 'no_aparece');
-  assert.deepEqual(sinMarca.productoIds, []);
+  assert.equal(sinMarca.marca, 'no_consta_xml');
+  assert.deepEqual(sinMarca.productoIds, ['cafe']);
+
+  const enEmisor = fichaDesdeCfdi(xmlCfdi({ descripcion: 'Café molido 500 g', nombreEmisor: 'Marcaprueba Ficticia, S.A. de C.V.', rfcEmisor: 'TER010101CCC' }), 'a2.xml', asunto, 'a2');
+  assert.equal(enEmisor.marca, 'como_registrada');
 
   const otroProducto = fichaDesdeCfdi(xmlCfdi({ descripcion: 'Galletas MARCAPRUEBA' }), 'b.xml', asunto, 'b');
   assert.equal(otroProducto.marca, 'como_registrada');

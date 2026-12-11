@@ -54,6 +54,7 @@
     "minimoOperaciones": 4,
     "fuerza": {
       "cfdiTitular": "fuerte",
+      "cfdiMarcaNoConstaXml": "media",
       "facturaSinTimbre": "debil",
       "facturaTercero": "media",
       "facturaTerceroConVinculo": "fuerte",

@@ -169,3 +169,18 @@ test('el contrato se evalúa por concepto: lo amparado sube a fuerte, lo demás 
   assert.equal(c.vinculoPorAcreditar, true);
   assert.deepEqual(c.productosPorAcreditar, ['miel']);
 });
+
+test('la marca no consta en el XML: media con aviso; fuerte al marcar la casilla de la factura impresa', () => {
+  const c = sola(prueba({ id: 'n', marca: 'no_consta_xml' }));
+  assert.equal(c.fuerza, 'media');
+  assert.equal(c.valor, 'principal');
+  assert.ok(c.advertencias.includes('La marca no consta en el XML; confirma que aparece en la factura impresa.'));
+
+  const marcada = sola(prueba({ id: 'n', marca: 'no_consta_xml', marcaEnImpresa: true }));
+  assert.equal(marcada.fuerza, 'fuerte');
+  assert.equal(marcada.advertencias.some((a) => /no consta en el XML/.test(a)), false);
+});
+
+test('la marca no consta en el XML y el producto no es del registro: no sirve', () => {
+  assert.equal(sola(prueba({ id: 'n', marca: 'no_consta_xml', productoIds: [] })).fuerza, 'no_sirve');
+});

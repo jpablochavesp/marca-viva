@@ -30,7 +30,13 @@ export const TIPOS_VINCULO: TipoPrueba[] = [
   'acta_constitutiva',
 ];
 
-export type EstadoMarca = 'como_registrada' | 'modificada' | 'no_aparece' | 'sin_determinar';
+/**
+ * como_registrada: la marca aparece (en un CFDI, en el concepto o en el nombre del emisor).
+ * no_consta_xml: CFDI cuyo XML no menciona la marca. No se descarta: suele aparecer en el
+ *   logotipo de la representación impresa.
+ * no_aparece: el abogado confirmó que la marca no aparece en ningún lado.
+ */
+export type EstadoMarca = 'como_registrada' | 'modificada' | 'no_consta_xml' | 'no_aparece' | 'sin_determinar';
 
 export interface Producto {
   id: string;
@@ -51,6 +57,8 @@ export interface Vinculado {
 /** Criterio profesional del abogado, no regla legal. Todo es configurable por asunto. */
 export interface ReglasFuerza {
   cfdiTitular: Fuerza;
+  /** CFDI cuyo XML no menciona la marca y aún no se confirma que aparece en la factura impresa. */
+  cfdiMarcaNoConstaXml: Fuerza;
   facturaSinTimbre: Fuerza;
   facturaTercero: Fuerza;
   facturaTerceroConVinculo: Fuerza;
@@ -78,6 +86,7 @@ export const CONFIGURACION_INICIAL: Configuracion = {
   minimoOperaciones: 4,
   fuerza: {
     cfdiTitular: 'fuerte',
+    cfdiMarcaNoConstaXml: 'media',
     facturaSinTimbre: 'debil',
     facturaTercero: 'media',
     facturaTerceroConVinculo: 'fuerte',
@@ -181,6 +190,8 @@ export interface Prueba {
   /** El abogado marcó que no existe vínculo entre el tercero y el titular. */
   sinVinculo?: boolean;
   timbrado?: boolean;
+  /** Casilla: la marca aparece en la representación impresa de la factura. */
+  marcaEnImpresa?: boolean;
   satVerificado?: boolean;
   /** Catálogos y publicidad: hay prueba, aunque sea indiciaria, de que se distribuyó. */
   distribucionAcreditada?: boolean;

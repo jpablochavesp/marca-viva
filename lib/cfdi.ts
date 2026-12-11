@@ -97,7 +97,8 @@ function contiene(texto: string, buscado: string): boolean {
 /**
  * Relación por coincidencia de texto entre cada concepto y el registro.
  * Es el punto de partida sin IA; el abogado puede corregirla a mano.
- * La relación es estricta: el concepto debe mencionar la marca y un producto del registro.
+ * La relación con el producto del registro es estricta. Que el concepto no mencione
+ * la marca no descarta la factura.
  */
 export function relacionarConceptos(cfdi: Cfdi, asunto: Asunto): RelacionConcepto[] {
   const marca = normalizar(asunto.denominacion);
@@ -135,8 +136,10 @@ export function identificarUsuario(cfdi: Cfdi, asunto: Asunto): Usuario {
 export function fichaDesdeCfdi(xml: string, archivo: string, asunto: Asunto, id: string): Prueba {
   const cfdi = leerCfdi(xml);
   const relaciones = relacionarConceptos(cfdi, asunto);
-  const utiles = relaciones.filter((r) => r.mencionaMarca && r.productoId !== null);
+  const utiles = relaciones.filter((r) => r.productoId !== null);
   const productoIds = [...new Set(utiles.map((r) => r.productoId as string))];
+  const marcaEnXml =
+    relaciones.some((r) => r.mencionaMarca) || contiene(normalizar(cfdi.emisor.nombre), normalizar(asunto.denominacion));
   const folio = [cfdi.serie, cfdi.folio].filter(Boolean).join('-');
   return {
     id,
@@ -146,7 +149,8 @@ export function fichaDesdeCfdi(xml: string, archivo: string, asunto: Asunto, id:
     fecha: cfdi.fecha,
     fechaComprobable: true,
     productoIds,
-    marca: relaciones.some((r) => r.mencionaMarca) ? 'como_registrada' : 'no_aparece',
+    marca: marcaEnXml ? 'como_registrada' : 'no_consta_xml',
+    marcaEnImpresa: false,
     usuario: identificarUsuario(cfdi, asunto),
     timbrado: cfdi.timbre !== null,
     satVerificado: false,

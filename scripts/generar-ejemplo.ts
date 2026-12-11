@@ -39,7 +39,8 @@ interface Linea {
 const PLAYERA: Linea = { descripcion: 'Playera VARUMA cuello redondo algodón', cantidad: 120, precio: 145 };
 const SUDADERA: Linea = { descripcion: 'Sudadera VARUMA con capucha', cantidad: 60, precio: 390 };
 const GORRA: Linea = { descripcion: 'Gorra VARUMA visera curva', cantidad: 80, precio: 110 };
-const SIN_MARCA: Linea = { descripcion: 'Playera lisa promocional sin marca', cantidad: 200, precio: 60 };
+/** El concepto no menciona la marca: la factura queda en media hasta confirmar la representación impresa. */
+const SIN_MARCA: Linea = { descripcion: 'Playera cuello redondo algodón', cantidad: 200, precio: 140 };
 
 type Emisor = 'T' | 'D';
 /** [fecha, emisor, conceptos]. Los huecos son deliberados: ver LEEME del ejemplo. */
