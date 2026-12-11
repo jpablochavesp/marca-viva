@@ -104,21 +104,34 @@ export function Aplicacion() {
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <div>
-            <p className="text-xl font-semibold tracking-tight text-stone-900">Marca Viva</p>
-            <p className="text-sm text-stone-500">Expediente de prueba de uso frente a una solicitud de caducidad</p>
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-stone-900" aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 6l8 13 8-13" stroke="#fafaf9" />
+                <path d="M8.5 6L12 11.5 15.5 6" stroke="#34d399" />
+              </svg>
+            </span>
+            <div>
+              <p className="text-xl font-semibold tracking-tight text-stone-900">Marca Viva</p>
+              <p className="text-sm text-stone-500">Expediente de prueba de uso frente a una solicitud de caducidad</p>
+            </div>
           </div>
           <div className="flex gap-2">
             <button type="button" className={BOTON} onClick={() => void cargarEjemplo()} disabled={!estado || cargando}>
               {cargando ? 'Cargando ejemplo…' : 'Cargar asunto de ejemplo'}
             </button>
-            <button type="button" className={BOTON} onClick={borrarTodo} disabled={!estado}>
+            <button
+              type="button"
+              className="rounded-md px-3 py-2 text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800 disabled:opacity-50"
+              onClick={borrarTodo}
+              disabled={!estado}
+            >
               Borrar todo
             </button>
           </div>
         </div>
         <nav className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-6" aria-label="Secciones">
-          {SECCIONES.map((s) => {
+          {SECCIONES.map((s, i) => {
             const disponible = s.lista && (s.id === 'asunto' || completo);
             return (
               <button
@@ -127,12 +140,20 @@ export function Aplicacion() {
                 disabled={!disponible}
                 onClick={() => setSeccion(s.id)}
                 aria-current={seccion === s.id ? 'page' : undefined}
-                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
+                className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${
                   seccion === s.id
                     ? 'border-stone-900 text-stone-900'
                     : 'border-transparent text-stone-500 hover:text-stone-800 disabled:text-stone-300'
                 }`}
               >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    seccion === s.id ? 'bg-stone-900 text-white' : 'bg-stone-200 text-stone-600'
+                  }`}
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
                 {s.texto}
                 {s.id === 'pruebas' && estado && estado.pruebas.length > 0 ? ` (${estado.pruebas.length})` : ''}
                 {s.lista ? null : <span className="sr-only"> (disponible en una etapa posterior)</span>}
@@ -143,7 +164,11 @@ export function Aplicacion() {
       </header>
 
       <div className="border-b border-stone-200 bg-stone-100">
-        <p className="mx-auto w-full max-w-6xl px-6 py-2 text-xs text-stone-600">
+        <p className="mx-auto flex w-full max-w-6xl items-center gap-2 px-6 py-2 text-xs text-stone-600">
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <rect x="3" y="7" width="10" height="7" rx="1.5" />
+            <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
+          </svg>
           Los documentos no se guardan en ningún servidor. El asunto y sus pruebas quedan únicamente en este navegador.
         </p>
       </div>

@@ -70,8 +70,30 @@ export function Matriz({ asunto, pruebas, cobertura, onVerPrueba }: Props) {
     return <p className="text-sm text-stone-500">Cargue pruebas para ver la matriz de cobertura.</p>;
   }
 
+  const cuenta = (n: NivelProducto) => filas.filter((f) => f.nivel === n).length;
+  const resumen: { nivel: NivelProducto; titulo: string; detalle: string }[] = [
+    { nivel: 'rojo', titulo: 'Sin prueba en la ventana', detalle: 'Riesgo de caducidad parcial' },
+    { nivel: 'ambar', titulo: 'Con periodos sin factura', detalle: 'Alerta de solidez' },
+    { nivel: 'verde', titulo: 'Con cobertura mensual', detalle: 'Sin alertas' },
+  ];
+
   return (
     <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {resumen.map((r) => (
+          <div key={r.nivel} className="flex items-center gap-4 rounded-lg border border-stone-200 bg-white px-5 py-4">
+            <span className={`text-4xl font-semibold tabular-nums ${cuenta(r.nivel) === 0 ? 'text-stone-300' : 'text-stone-900'}`}>{cuenta(r.nivel)}</span>
+            <span>
+              <span className="flex items-center gap-2 text-sm font-medium text-stone-900">
+                <span className={`h-2.5 w-2.5 rounded-full ${SEMAFORO[r.nivel].punto}`} aria-hidden />
+                {r.titulo}
+              </span>
+              <span className="block text-xs text-stone-500">{r.detalle} · {cuenta(r.nivel) === 1 ? 'producto' : 'productos'} en {SEMAFORO[r.nivel].texto.toLowerCase()}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+
       <div className="rounded-lg border border-stone-200 bg-white p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold text-stone-900">
