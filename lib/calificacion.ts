@@ -14,9 +14,29 @@ function masDebil(a: Fuerza, b: Fuerza): Fuerza {
   return ORDEN.indexOf(a) <= ORDEN.indexOf(b) ? a : b;
 }
 
+function masFuerte(a: Fuerza, b: Fuerza): Fuerza {
+  return ORDEN.indexOf(a) >= ORDEN.indexOf(b) ? a : b;
+}
+
+/** Baja la fuerza general y la de cada producto hasta el límite indicado. */
+function limitar(c: Calificacion, limite: Fuerza): void {
+  c.fuerza = masDebil(c.fuerza, limite);
+  if (c.fuerzaPorProducto) {
+    for (const id of Object.keys(c.fuerzaPorProducto)) {
+      c.fuerzaPorProducto[id] = masDebil(c.fuerzaPorProducto[id], limite);
+    }
+  }
+}
+
+/** Fuerza de la prueba respecto de un producto concreto. */
+export function fuerzaPara(c: Calificacion, productoId: string): Fuerza {
+  return c.fuerzaPorProducto?.[productoId] ?? c.fuerza;
+}
+
 function nueva(): Calificacion {
   return {
     fuerza: 'no_sirve',
+    productosPorAcreditar: [],
     valor: 'ninguno',
     fueraDePeriodo: false,
     vinculoPorAcreditar: false,
@@ -50,17 +70,18 @@ export function pruebasDeVinculoDe(p: Prueba, asunto: Asunto, todas: Prueba[]): 
   });
 }
 
-/** El contrato cubre la factura si su vigencia incluye la fecha y ampara todos sus productos. */
-export function vinculoCubre(vinculo: Prueba, factura: Prueba): boolean {
+/**
+ * El contrato se evalúa por concepto de la factura: cubre un producto si su vigencia
+ * incluye la fecha de la factura y ampara ese producto.
+ */
+export function vinculoCubre(vinculo: Prueba, factura: Prueba, productoId: string): boolean {
   const datos = vinculo.vinculo;
   const fecha = factura.fecha;
   if (!datos || !fecha) return false;
   const inicio = datos.vigenciaInicio ?? vinculo.fecha;
   if (!inicio || fecha < inicio) return false;
   if (datos.vigenciaFin && fecha > datos.vigenciaFin) return false;
-  if (datos.productoIds === 'todos') return true;
-  const amparados = datos.productoIds;
-  return factura.productoIds.every((id) => amparados.includes(id));
+  return datos.productoIds === 'todos' || datos.productoIds.includes(productoId);
 }
 
 function calificarVinculo(p: Prueba, ventana: Ventana): Calificacion {
@@ -142,23 +163,35 @@ function calificarFactura(p: Prueba, asunto: Asunto, todas: Prueba[], c: Calific
   } else {
     const vinculos = pruebasDeVinculoDe(p, asunto, todas);
     c.apoyos.push('2008332', '2007757', '2005205');
-    if (vinculos.some((v) => vinculoCubre(v, p))) {
-      c.fuerza = reglas.facturaTerceroConVinculo;
-      c.razones.push('Factura emitida por un tercero cuyo vínculo con el titular está acreditado: la vigencia y los productos del contrato la cubren.');
-    } else {
-      c.fuerza = reglas.facturaTercero;
+    const nombre = (id: string) => asunto.productos.find((x) => x.id === id)?.nombre ?? id;
+    const cubiertos: string[] = [];
+    c.fuerzaPorProducto = {};
+    c.fuerza = 'no_sirve';
+    for (const id of p.productoIds) {
+      const cubierto = vinculos.some((v) => vinculoCubre(v, p, id));
+      const fuerza = cubierto ? reglas.facturaTerceroConVinculo : reglas.facturaTercero;
+      c.fuerzaPorProducto[id] = fuerza;
+      c.fuerza = masFuerte(c.fuerza, fuerza);
+      if (cubierto) cubiertos.push(id);
+      else c.productosPorAcreditar.push(id);
+    }
+    if (cubiertos.length > 0) {
+      c.razones.push(`Factura emitida por un tercero cuyo vínculo con el titular está acreditado respecto de: ${cubiertos.map(nombre).join(', ')}. La vigencia y los productos del contrato cubren esos conceptos.`);
+    }
+    if (c.productosPorAcreditar.length > 0) {
       c.vinculoPorAcreditar = true;
+      const lista = c.productosPorAcreditar.map(nombre).join(', ');
       if (vinculos.length > 0) {
-        c.razones.push('Factura emitida por un tercero. Hay prueba de vínculo, pero su vigencia o sus productos no cubren esta factura.');
+        c.razones.push(`Vínculo por acreditar respecto de: ${lista}. Hay prueba de vínculo, pero su vigencia o sus productos no cubren esos conceptos.`);
       } else {
-        c.razones.push('Factura emitida por un tercero. No se descarta, pero falta la prueba que la vincula con el titular.');
+        c.razones.push(`Factura emitida por un tercero. No se descarta, pero falta la prueba que la vincula con el titular respecto de: ${lista}.`);
       }
       c.sugerencias.push('¿Existe contrato de licencia o de distribución, o el emisor es socio del titular? Agréguelo como prueba de vínculo.');
     }
   }
 
   if (p.timbrado === false) {
-    c.fuerza = masDebil(c.fuerza, reglas.facturaSinTimbre);
+    limitar(c, reglas.facturaSinTimbre);
     c.razones.push('No tiene timbre fiscal digital.');
   } else if (!p.satVerificado) {
     c.advertencias.push('Verificación ante el SAT pendiente.');
@@ -264,10 +297,10 @@ export function calificar(p: Prueba, asunto: Asunto, todas: Prueba[]): Calificac
   }
 
   if (p.marca === 'modificada') {
-    c.fuerza = masDebil(c.fuerza, asunto.config.fuerza.marcaModificada);
+    limitar(c, asunto.config.fuerza.marcaModificada);
     c.razones.push('La marca aparece modificada. Revise que el cambio no altere su carácter distintivo (artículo 233 de la LFPPI).');
   } else if (p.marca === 'sin_determinar') {
-    c.fuerza = masDebil(c.fuerza, 'debil');
+    limitar(c, 'debil');
     c.advertencias.push('Falta determinar si la marca aparece tal como fue registrada.');
   }
   return c;

@@ -1,7 +1,7 @@
 // Matriz de cobertura: meses de la ventana por producto o servicio del registro.
 // Regla de conjunto: el verde lo dan las facturas. Los indicios corroboran, no cubren.
 
-import { calificar, fechaEfectiva } from './calificacion.ts';
+import { calificar, fechaEfectiva, fuerzaPara } from './calificacion.ts';
 import { TIPOS_FACTURA } from './tipos.ts';
 import type { Asunto, Calificacion, FechaIso, Prueba } from './tipos.ts';
 import { calcularVentana, enVentana, mesDe } from './ventana.ts';
@@ -44,6 +44,8 @@ export interface FilaCobertura {
   sinFecha: string[];
   /** El producto solo tiene indicios: no hay factura que corroborar. */
   soloIndicios: boolean;
+  /** Está en rojo, pero tiene pruebas sin fecha: lo que falta es fecharlas o certificarlas. */
+  soloSinFecha: boolean;
 }
 
 export interface Cobertura {
@@ -115,15 +117,16 @@ export function calcularCobertura(asunto: Asunto, pruebas: Prueba[]): Cobertura 
       }
       hayPruebaEnVentana = true;
       const esFactura = TIPOS_FACTURA.includes(p.tipo);
-      const cubre = esFactura && (cal.fuerza === 'fuerte' || cal.fuerza === 'media');
+      const fuerza = fuerzaPara(cal, producto.id);
+      const cubre = esFactura && (fuerza === 'fuerte' || fuerza === 'media');
       if (cubre) operaciones += 1;
       for (const fecha of fechas) {
         const celda = porMes.get(mesDe(fecha));
         if (!celda) continue;
         if (esFactura) {
           if (!celda.principales.includes(p.id)) celda.principales.push(p.id);
-          if (cal.fuerza === 'fuerte') celda.nivel = 'fuerte';
-          else if (cal.fuerza === 'media' && celda.nivel !== 'fuerte') celda.nivel = 'media';
+          if (fuerza === 'fuerte') celda.nivel = 'fuerte';
+          else if (fuerza === 'media' && celda.nivel !== 'fuerte') celda.nivel = 'media';
           else if (celda.nivel === 'ninguna') celda.nivel = 'debil';
           if (cubre) celda.cubierto = true;
         } else {
@@ -144,6 +147,7 @@ export function calcularCobertura(asunto: Asunto, pruebas: Prueba[]): Cobertura 
       rachasSinFactura,
       sinFecha,
       soloIndicios: hayPruebaEnVentana && celdas.every((c) => c.principales.length === 0),
+      soloSinFecha: !hayPruebaEnVentana && sinFecha.length > 0,
     };
   });
 

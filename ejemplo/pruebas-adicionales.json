@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ej-contrato",
+    "tipo": "contrato_distribucion",
+    "descripcion": "Contrato de distribución entre el titular y Distribuidora Ficticia del Centro, S.A. de C.V., que ampara playeras y sudaderas",
+    "fecha": "2022-03-01",
+    "fechaComprobable": true,
+    "productoIds": [],
+    "marca": "como_registrada",
+    "usuario": {
+      "tipo": "vinculado",
+      "vinculadoId": "distribuidora"
+    },
+    "vinculo": {
+      "vinculadoId": "distribuidora",
+      "rfc": "FIC200101DD2",
+      "vigenciaInicio": "2022-03-01",
+      "vigenciaFin": null,
+      "productoIds": [
+        "playeras",
+        "sudaderas"
+      ]
+    }
+  },
+  {
+    "id": "ej-publicacion",
+    "tipo": "publicacion_web",
+    "descripcion": "Publicación en red social del titular que muestra sudaderas VARUMA, con fecha visible",
+    "fecha": "2025-04-22",
+    "fechaComprobable": true,
+    "productoIds": [
+      "sudaderas"
+    ],
+    "marca": "como_registrada",
+    "usuario": {
+      "tipo": "titular"
+    },
+    "inspeccion": {
+      "url": "https://redsocial.invalid/varuma-ficticia/publicacion/0001",
+      "puntos": [
+        "Nombre de la cuenta",
+        "Fecha de la publicación",
+        "Imagen de la sudadera con la marca"
+      ],
+      "fechaCaptura": "2025-04-22"
+    }
+  },
+  {
+    "id": "ej-foto-gorra",
+    "tipo": "fotografia",
+    "descripcion": "Fotografía de gorra con la marca VARUMA bordada, sin fecha",
+    "fecha": null,
+    "fechaComprobable": false,
+    "productoIds": [
+      "gorras"
+    ],
+    "marca": "como_registrada",
+    "usuario": {
+      "tipo": "titular"
+    }
+  }
+]

@@ -1,0 +1,21 @@
+# Asunto de ejemplo: VARUMA
+
+Todo lo que hay en esta carpeta es ficticio. La marca, el titular, la distribuidora, los clientes, los RFC, los folios y los UUID son inventados. Los XML imitan la estructura de un CFDI, pero no son comprobantes fiscales.
+
+- Marca: VARUMA y diseño, clase 25.
+- Productos del registro: playeras, sudaderas, gorras y calcetines.
+- Solicitud de declaración administrativa de caducidad: 15 de octubre de 2026.
+- Ventana: del 15 de octubre de 2023 al 15 de octubre de 2026.
+
+## Huecos deliberados
+
+| Producto | Qué tiene | Resultado esperado |
+|---|---|---|
+| Playeras | Factura del titular cada dos meses | Verde |
+| Sudaderas | Sin facturas de marzo a junio de 2025 | Ámbar |
+| Gorras | Solo cinco facturas de la distribuidora; el contrato no las ampara | Ámbar, vínculo por acreditar |
+| Calcetines | Ninguna venta | Rojo |
+
+Además hay una factura anterior a la ventana y una cuyo concepto no menciona la marca.
+
+Los archivos se generan con `node scripts/generar-ejemplo.ts` y se comprueban con `node scripts/verificar-ejemplo.ts`.

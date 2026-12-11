@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CFDI FICTICIO generado para demostración. No es un comprobante fiscal. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="VAR" Folio="0007" Fecha="2024-08-05T11:30:00" FormaPago="03" MetodoPago="PUE" SubTotal="40800.00" Moneda="MXN" Total="47328.00" TipoDeComprobante="I" Exportacion="01" LugarExpedicion="00000" NoCertificado="00000000000000000000" Sello="FICTICIO">
+  <cfdi:Emisor Rfc="FIC200101TT1" Nombre="Titular Ficticio de Prendas, S.A. de C.V." RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="FIC200101C02" Nombre="Boutique Ficticia Dos, S. de R.L. de C.V." DomicilioFiscalReceptor="00000" RegimenFiscalReceptor="601" UsoCFDI="G01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="53100000" Cantidad="120" ClaveUnidad="H87" Unidad="Pieza" Descripcion="Playera VARUMA cuello redondo algodón" ValorUnitario="145.00" Importe="17400.00" ObjetoImp="02"/>
+    <cfdi:Concepto ClaveProdServ="53100000" Cantidad="60" ClaveUnidad="H87" Unidad="Pieza" Descripcion="Sudadera VARUMA con capucha" ValorUnitario="390.00" Importe="23400.00" ObjetoImp="02"/>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="6528.00"/>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="00000000-0000-4000-8000-000000000007" FechaTimbrado="2024-08-05T11:31:00" RfcProvCertif="FIC000000PAC" SelloCFD="FICTICIO" NoCertificadoSAT="00000000000000000000" SelloSAT="FICTICIO"/>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

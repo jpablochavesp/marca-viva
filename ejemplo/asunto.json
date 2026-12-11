@@ -1,0 +1,66 @@
+{
+  "denominacion": "VARUMA",
+  "tipoMarca": "mixta",
+  "clase": "25",
+  "productos": [
+    {
+      "id": "playeras",
+      "nombre": "Playeras",
+      "palabrasClave": [
+        "playera"
+      ]
+    },
+    {
+      "id": "sudaderas",
+      "nombre": "Sudaderas",
+      "palabrasClave": [
+        "sudadera"
+      ]
+    },
+    {
+      "id": "gorras",
+      "nombre": "Gorras",
+      "palabrasClave": [
+        "gorra"
+      ]
+    },
+    {
+      "id": "calcetines",
+      "nombre": "Calcetines",
+      "palabrasClave": [
+        "calcetin",
+        "calceta",
+        "calcetas"
+      ]
+    }
+  ],
+  "titular": {
+    "nombre": "Titular Ficticio de Prendas, S.A. de C.V.",
+    "rfc": "FIC200101TT1"
+  },
+  "vinculados": [
+    {
+      "id": "distribuidora",
+      "nombre": "Distribuidora Ficticia del Centro, S.A. de C.V.",
+      "rfc": "FIC200101DD2",
+      "tipo": "distribuidor"
+    }
+  ],
+  "fechaSolicitud": "2026-10-15",
+  "config": {
+    "fechaVigorReglamento": "2026-07-22",
+    "fechaVigorReglamentoConfirmada": false,
+    "mesesAlertaAmbar": 3,
+    "minimoOperaciones": 4,
+    "fuerza": {
+      "cfdiTitular": "fuerte",
+      "facturaSinTimbre": "debil",
+      "facturaTercero": "media",
+      "facturaTerceroConVinculo": "fuerte",
+      "facturaTerceroSinVinculo": "debil",
+      "marcaModificada": "debil",
+      "indicioConFecha": "media",
+      "indicioSinFecha": "debil"
+    }
+  }
+}

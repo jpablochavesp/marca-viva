@@ -34,8 +34,16 @@ El código se escribió con asistencia de Claude Code, bajo la dirección juríd
 
 ## Datos
 
-Todos los datos de ejemplo son ficticios. El repositorio no contiene datos de clientes ni llaves.
+Todos los datos de ejemplo son ficticios (ver `ejemplo/LEEME.md`). El repositorio no contiene datos de clientes ni llaves.
+
+## Pruebas
+
+La lógica se prueba con el corredor de pruebas integrado de Node, sin dependencias:
+
+```
+node --test tests/*.test.ts
+```
 
 ## Estado
 
-En construcción. Por ahora contiene la lógica pura en TypeScript, sin interfaz.
+En construcción. Por ahora contiene la lógica pura en TypeScript, sus pruebas y el asunto de ejemplo, sin interfaz.

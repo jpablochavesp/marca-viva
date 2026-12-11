@@ -198,7 +198,15 @@ export interface Prueba {
 export type ValorProbatorio = 'principal' | 'indicio' | 'vinculo' | 'ninguno';
 
 export interface Calificacion {
+  /** Fuerza general. En facturas de tercero es la mejor de sus conceptos. */
   fuerza: Fuerza;
+  /**
+   * Facturas de tercero: fuerza por producto, porque el contrato se evalúa por concepto.
+   * Los conceptos amparados por el contrato suben a fuerte; los demás quedan en media.
+   */
+  fuerzaPorProducto?: Record<string, Fuerza>;
+  /** Productos de la factura cuyo vínculo con el titular falta acreditar. */
+  productosPorAcreditar: string[];
   valor: ValorProbatorio;
   fueraDePeriodo: boolean;
   vinculoPorAcreditar: boolean;
